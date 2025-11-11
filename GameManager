@@ -1,0 +1,87 @@
+local GameManager = {}
+GameManager.__index = GameManager
+
+local Paths = require(script.Parent)
+
+local Services = Paths.Services
+local Modules = Paths.Modules
+local Dictionaries = Paths.Dictionaries
+
+
+function GameManager.new()
+    local self = setmetatable({}, GameManager)
+
+    self.Players = {}
+
+    self.MainConnection = nil
+    self.CheckInterval = 0.05
+    self.CheckTimer = 0
+
+    self.AttackHandler = require(script:WaitForChild("AttackHandler")).new(self)
+    self.BlockHandler = require(script:WaitForChild("BlockHandler")).new(self)
+
+    return self
+end
+
+function GameManager:init()
+    self.AttackHandler:init()
+    self.BlockHandler:init()
+
+    self.MainConnection = Services.RunService.Heartbeat:Connect(function(dt)
+        self:update(dt)
+    end)
+end
+
+function GameManager:update(dt)
+    self.CheckTimer += dt
+    if self.CheckTimer >= self.CheckInterval then
+        self.CheckTimer = 0
+
+
+
+        
+    end
+end
+
+function GameManager:addPlayer(player)
+    local dataManager = Modules.DataManager.getDataManager(player)
+	if not dataManager then
+		return
+	end
+
+    self.Players[player.UserId] = {
+        Health = 100,
+        Damage = 5,
+        CriticalChance = 0,
+        CriticalDamage = 2,
+
+        Timers = {
+            Attack = 0,
+            Block = 0
+        },
+
+        Combo = 0
+    }
+end
+
+function GameManager:removePlayer(player)
+    if self.Players[player.UserId] then
+        self.Players[player.UserId] = nil
+    end
+
+    if self.AttackHandler.Attacks[player.UserId] then
+        self.AttackHandler.Attacks[player.UserId] = nil
+    end
+
+    if self.BlockHandler.Blocks[player.UserId] then
+        self.BlockHandler.Blocks[player.UserId] = nil
+    end
+end
+
+
+
+
+
+
+
+return GameManager

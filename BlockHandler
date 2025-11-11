@@ -1,0 +1,67 @@
+local BlockHandler = {}
+BlockHandler.__index = BlockHandler
+
+local Paths = require(script.Parent.Parent)
+
+local Services = Paths.Services
+local Modules = Paths.Modules
+local Dictionaries = Paths.Dictionaries
+
+
+function BlockHandler.new(gameManager)
+    local self = setmetatable({}, BlockHandler)
+    self.GameManager = gameManager
+
+    self.BlockInfo = Dictionaries.BlockInfo.Blocks
+    self.Blocks = {}
+
+    return self
+end
+
+function BlockHandler:init()
+    Paths.RemoteHandler.onServerEvent("Block", function(player, data) --unreliable event
+        if self.GameManager.Players[player.UserId] and 
+            player:GetAttribute("isLoaded") and 
+            not player:GetAttribute("isLeaving") then
+
+            if data.Start then
+                if not self.Blocks[player.UserId] then
+                    if self.GameManager.AttackHandler.Attacks[player.UserId] then
+                        self.GameManager.AttackHandler.Attacks[player.UserId] = nil
+                    end
+
+                    self.Blocks[player.UserId] = {
+                        started = tick()
+                    }
+                end
+            elseif data.End then
+                if self.Blocks[player.UserId] then
+                    self.Blocks[player.UserId] = nil
+                end          
+            end
+        end
+    end, 
+    {
+        {type = "isTable"}
+    })
+end
+
+function BlockHandler:update()
+    for userid, blockInfo in pairs(self.Blocks) do
+        local blockDuration = self.BlockInfo["Normal"].duration
+
+        local started = blockInfo.started
+        local current = tick()
+
+        if current >= (started + blockDuration) then
+            self.Blocks[userid] = nil
+
+            local player = Services.Players:GetPlayerByUserId(userid)
+            if player then
+                Paths.RemoteHandler.fireClient(player, "Block", "End")
+            end
+        end
+    end
+end
+
+return BlockHandler

@@ -1,0 +1,37 @@
+local AttackHandler = {}
+AttackHandler.__index = AttackHandler
+
+local Paths = require(script.Parent.Parent)
+
+local Services = Paths.Services
+local Modules = Paths.Modules
+local Dictionaries = Paths.Dictionaries
+
+
+function AttackHandler.new(gameManager)
+    local self = setmetatable({}, AttackHandler)
+    self.GameManager = gameManager
+
+
+    self.AttackInfo = Dictionaries.AttackInfo.Attacks
+    self.Attacks = {}
+
+    return self
+end
+
+function AttackHandler:init()
+    Paths.RemoteHandler.onServerEvent("Attack", function(player, data) --unreliable event
+    
+    
+    end, 
+    {
+        {type = "isTable"}
+    })
+end
+
+function AttackHandler:update()
+
+
+end
+
+return AttackHandler
